@@ -1,0 +1,1037 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Diário de Obra</title>
+<meta name="theme-color" content="#23404F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: ferramenta de campo, uma coluna, cartões por seção do RDO, navegação fixa embaixo para uso com o polegar */
+:root{
+  --bg:#EEF0EE; --surface:#FFFFFF; --ink:#1B211F; --muted:#5B6561; --line:#D6DBD8;
+  --steel:#23404F; --steel-ink:#F2F5F4; --accent:#E2700B; --accent-ink:#FFFFFF; --accent-soft:#FCE9D6;
+  --ok:#2E7A4C; --ok-soft:#DDF0E4; --warn:#9A6512; --warn-soft:#F7ECD3; --bad:#B23A2D; --bad-soft:#F6DEDA;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r:10px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#111514; --surface:#1A201E; --ink:#E7ECEA; --muted:#9BA5A1; --line:#2C3431;
+  --steel:#0F1D25; --steel-ink:#E7ECEA; --accent:#F08A2C; --accent-ink:#1A1206; --accent-soft:#3A2614;
+  --ok:#6CC592; --ok-soft:#173225; --warn:#E3B562; --warn-soft:#352914; --bad:#F08476; --bad-soft:#3A1A16;
+  color-scheme:dark;
+}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--body);-webkit-tap-highlight-color:transparent;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:.01em;margin:0;text-wrap:balance}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* topo */
+header.top{background:var(--steel);color:var(--steel-ink);padding-top:env(safe-area-inset-top,0px)}
+header.top .wrap{padding-block:12px 14px;display:grid;gap:10px}
+.brandrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-family:var(--display);font-size:13px;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+.obra-nome{font-size:26px;line-height:1.05}
+.saved{font-size:12px;opacity:.7;white-space:nowrap}
+.daterow{display:flex;align-items:center;gap:8px}
+.daterow .dlabel{flex:1;min-width:0}
+.dlabel b{display:block;font-family:var(--display);font-size:19px}
+.dlabel small{opacity:.7;font-size:12px}
+.iconbtn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:var(--steel-ink);border-radius:8px;height:40px;min-width:40px;display:inline-grid;place-items:center;cursor:pointer;padding:0 10px}
+.iconbtn:active{background:rgba(255,255,255,.2)}
+.datepick{position:relative}
+.datepick input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+
+main .wrap{padding-block:14px;display:grid;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:12px;min-width:0}
+.card-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.card-h h2{font-size:20px;text-transform:uppercase;letter-spacing:.04em}
+.card-h .meta{color:var(--muted);font-size:13px}
+.tag{font-family:var(--display);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+
+input[type=text],input[type=number],input[type=search],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:70px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+label.f > span{font-weight:500}
+.chk{display:flex;gap:10px;align-items:center;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--accent)}
+
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent}
+.btn.block{width:100%}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+.x{border:0;background:transparent;color:var(--muted);width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:20px;line-height:1;flex:none}
+.x:hover{background:var(--bg);color:var(--bad)}
+
+/* clima */
+.wx{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.wx svg{width:58px;height:58px}
+.wx .desc{font-family:var(--display);font-size:22px;line-height:1.1}
+.wx .temps{font-variant-numeric:tabular-nums;font-size:14px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--bg);border-radius:8px;padding:8px 10px}
+.stat b{display:block;font-family:var(--display);font-size:20px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+.per{display:grid;gap:8px}
+.per-row{display:grid;grid-template-columns:62px 1fr;gap:8px;align-items:center}
+.per-row .pl{font-weight:600;font-size:14px}
+.per-row .pl small{display:block;font-weight:400;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.seg-pair{display:flex;gap:6px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:6px 9px;font-size:13px;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--steel);color:var(--steel-ink)}
+.seg.cond button.on.bad{background:var(--bad);color:#fff}
+.seg.cond button.on.good{background:var(--ok);color:#fff}
+.note{font-size:12px;color:var(--muted)}
+.alert{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:10px 12px;font-size:14px}
+
+/* efetivo */
+.efet{display:grid;gap:8px}
+.ef-row{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+.ef-row .emp{grid-column:1 / span 2}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
+.step button{border:0;background:transparent;width:36px;height:38px;font-size:18px;cursor:pointer}
+.step input{width:44px;border:0;background:transparent;text-align:center;padding:0;font-variant-numeric:tabular-nums;font-weight:600}
+.total{display:flex;justify-content:space-between;align-items:baseline;background:var(--accent-soft);border-radius:8px;padding:10px 12px}
+.total b{font-family:var(--display);font-size:28px;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 10px;font-size:13px;cursor:pointer}
+
+/* atividades */
+.atv{display:grid;gap:8px}
+.at-row{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:start}
+.at-row .st{grid-column:1}
+.st-sel{width:auto;padding:6px 8px;font-size:13px;font-weight:600;border-radius:999px}
+.st-sel.concluida{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.st-sel.andamento{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.st-sel.paralisada{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+
+/* fotos */
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.foto{display:grid;gap:6px;min-width:0}
+.foto .ph{position:relative;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:var(--bg);max-width:100%}
+.foto img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.foto .x{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.55);color:#fff;width:30px;height:30px}
+.foto input{font-size:13px;padding:6px 8px}
+.empty{border:1px dashed var(--line);border-radius:8px;padding:16px;text-align:center;color:var(--muted);font-size:14px}
+.hidden-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+
+/* histórico */
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media (min-width:560px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.hist{display:grid;gap:0}
+.h-item{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer;background:transparent;border-left:0;border-right:0;border-top:0;text-align:left;width:100%}
+.h-item:hover{background:var(--bg)}
+.h-item svg{width:30px;height:30px}
+.h-item .n{font-variant-numeric:tabular-nums;text-align:right;font-size:13px;color:var(--muted)}
+.h-item .n strong{display:block;color:var(--ink);font-family:var(--display);font-size:20px}
+
+/* obra */
+.res{display:grid;gap:4px}
+.res button{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;cursor:pointer}
+.loc{background:var(--bg);border-radius:8px;padding:10px 12px;font-size:14px}
+.obras{display:grid;gap:6px}
+.obra-it{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.obra-it.on{border-color:var(--accent);background:var(--accent-soft)}
+
+/* nav */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:20}
+nav.tabs .wrap{display:grid;grid-template-columns:repeat(3,1fr)}
+nav.tabs button{border:0;background:transparent;padding:8px 4px 10px;display:grid;justify-items:center;gap:2px;font-size:12px;color:var(--muted);cursor:pointer}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button.on{color:var(--accent);font-weight:600}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(10,14,12,.6);z-index:50;display:grid;align-items:end;justify-items:center}
+.sheet{background:var(--surface);width:100%;max-width:720px;max-height:90vh;overflow:auto;border-radius:14px 14px 0 0;padding:16px max(16px,env(safe-area-inset-left,0px)) calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
+.sheet textarea{min-height:320px;font:13px/1.45 ui-monospace,Consolas,monospace}
+.sheet .row .btn{flex:1}
+.viewer{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:60;display:grid;place-items:center;padding:16px}
+.viewer img{max-height:88vh;border-radius:6px}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:14px;z-index:70;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+
+/* relatório impresso */
+#relatorio{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff;color:#000;padding:0}
+  body > *:not(#relatorio){display:none!important}
+  #relatorio{display:block;font:10.5pt/1.35 Inter,Arial,sans-serif;color:#000}
+  #relatorio h1{font-size:18pt;margin-bottom:2mm}
+  #relatorio h3{font-size:11pt;text-transform:uppercase;letter-spacing:.05em;border-bottom:1.5pt solid #000;padding-bottom:1mm;margin:5mm 0 2mm}
+  #relatorio table{width:100%;border-collapse:collapse}
+  #relatorio td,#relatorio th{border:.6pt solid #888;padding:1.5mm 2mm;text-align:left;vertical-align:top}
+  #relatorio th{background:#eee}
+  #relatorio .num{text-align:right;font-variant-numeric:tabular-nums}
+  #relatorio .pf{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+  #relatorio .pf figure{margin:0;break-inside:avoid}
+  #relatorio .pf img{width:100%;height:62mm;object-fit:cover;border:.6pt solid #888}
+  #relatorio figcaption{font-size:9pt;margin-top:1mm}
+  #relatorio .sig{display:grid;grid-template-columns:1fr 1fr;gap:12mm;margin-top:16mm;break-inside:avoid}
+  #relatorio .sig div{border-top:.8pt solid #000;padding-top:1.5mm;text-align:center;font-size:9.5pt}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brandrow">
+      <div class="grow">
+        <div class="brand">Diário de Obra · RDO</div>
+        <h1 class="obra-nome" id="hObra">Nenhuma obra</h1>
+      </div>
+      <span class="saved" id="saved"></span>
+    </div>
+    <div class="daterow" id="dateRow">
+      <button class="iconbtn" id="prevDay" aria-label="Dia anterior">‹</button>
+      <div class="dlabel"><b id="hData">—</b><small id="hSub"></small></div>
+      <button class="iconbtn" id="todayBtn">Hoje</button>
+      <span class="iconbtn datepick" aria-label="Escolher data">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        <input type="date" id="datePick" aria-label="Data do diário">
+      </span>
+      <button class="iconbtn" id="nextDay" aria-label="Próximo dia">›</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- DIÁRIO -->
+  <section id="tab-diario" class="wrap">
+    <div class="card" id="cClima"></div>
+
+    <div class="card">
+      <div class="card-h"><h2>Efetivo</h2><span class="meta">mão de obra no canteiro</span></div>
+      <div class="efet" id="efetivo"></div>
+      <div class="chips" id="cargoChips"></div>
+      <div class="row">
+        <button class="btn sm" id="addEf">+ Adicionar cargo</button>
+        <button class="btn sm ghost" id="copyEf">Copiar do último dia</button>
+      </div>
+      <div class="total"><span>Total de pessoas</span><b id="efTotal">0</b></div>
+      <div class="note" id="efEmp"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>Atividades</h2><span class="meta" id="atMeta"></span></div>
+      <div class="atv" id="atividades"></div>
+      <form class="row" id="atForm">
+        <input type="text" class="grow" id="atNova" placeholder="Ex.: Concretagem da laje do 2º pavimento" autocomplete="off">
+        <button class="btn primary" type="submit">Adicionar</button>
+      </form>
+      <button class="btn sm ghost" id="copyAt" style="justify-self:start">Trazer atividades em andamento do último dia</button>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>Segurança do trabalho</h2></div>
+      <label class="chk"><input type="checkbox" id="sDds"> DDS realizado</label>
+      <label class="f" id="sDdsTemaWrap"><span>Tema do DDS</span><input type="text" id="sDdsTema" placeholder="Ex.: Trabalho em altura — NR-35"></label>
+      <label class="chk"><input type="checkbox" id="sEpi"> Uso de EPI conforme</label>
+      <label class="f"><span>Ocorrência</span>
+        <select id="sInc">
+          <option value="nao">Sem ocorrências</option>
+          <option value="quase">Quase acidente</option>
+          <option value="incidente">Incidente sem lesão</option>
+          <option value="sem_afast">Acidente sem afastamento</option>
+          <option value="com_afast">Acidente com afastamento</option>
+        </select>
+      </label>
+      <label class="f"><span>Descrição / não conformidades / inspeções</span><textarea id="sOco" placeholder="Ex.: Guarda-corpo do 3º pav. reinstalado; liberada PT para serviço a quente."></textarea></label>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>Fotos</h2><span class="meta" id="ftMeta"></span></div>
+      <div class="row">
+        <button class="btn primary grow" id="btnCam">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          Tirar foto</button>
+        <button class="btn grow" id="btnGal">Da galeria</button>
+      </div>
+      <input type="file" accept="image/*" capture="environment" id="inCam" class="hidden-input">
+      <input type="file" accept="image/*" multiple id="inGal" class="hidden-input">
+      <label class="chk small"><input type="checkbox" id="stampOn"> Carimbar data, hora e obra na foto</label>
+      <div class="fotos" id="fotos"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>Observações</h2></div>
+      <textarea id="obs" placeholder="Visitas, entregas de material, paralisações, pendências…"></textarea>
+    </div>
+
+    <button class="btn primary block" id="btnResumo" style="padding:14px;font-size:16px">Gerar resumo do dia</button>
+  </section>
+
+  <!-- HISTÓRICO -->
+  <section id="tab-hist" class="wrap" hidden>
+    <div class="card">
+      <div class="card-h"><h2>Histórico da obra</h2><span class="meta" id="histMeta"></span></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="hist" id="hist"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Backup</h2></div>
+      <p class="muted small" style="margin:0">Os dados ficam só neste aparelho. Exporte um backup de vez em quando e guarde no Drive ou envie para o seu e-mail.</p>
+      <div class="row">
+        <button class="btn grow" id="btnExport">Exportar backup</button>
+        <button class="btn grow" id="btnImport">Importar backup</button>
+      </div>
+      <input type="file" accept="application/json,.json" id="inImport" class="hidden-input">
+    </div>
+  </section>
+
+  <!-- OBRA -->
+  <section id="tab-obra" class="wrap" hidden>
+    <div class="card" id="obrasCard">
+      <div class="card-h"><h2>Minhas obras</h2></div>
+      <div class="obras" id="obrasList"></div>
+      <button class="btn sm" id="novaObra" style="justify-self:start">+ Nova obra</button>
+    </div>
+    <form class="card" id="obraForm">
+      <div class="card-h"><h2 id="obraFormTit">Dados da obra</h2></div>
+      <label class="f"><span>Nome da obra *</span><input type="text" id="oNome" required placeholder="Ex.: Residencial Vila Verde — Bloco B"></label>
+      <label class="f"><span>Endereço</span><input type="text" id="oEnd"></label>
+      <label class="f"><span>Contratante</span><input type="text" id="oCli"></label>
+      <div class="row">
+        <label class="f grow"><span>Responsável técnico</span><input type="text" id="oResp"></label>
+        <label class="f grow"><span>Nº da ART/RRT</span><input type="text" id="oArt"></label>
+      </div>
+      <label class="f"><span>Técnico de segurança</span><input type="text" id="oTst"></label>
+      <div class="tag">Localização para a previsão do tempo</div>
+      <div class="loc" id="oLoc">Nenhuma localização definida.</div>
+      <div class="row">
+        <button type="button" class="btn grow" id="oGps">Usar minha localização (GPS)</button>
+      </div>
+      <div class="row">
+        <input type="search" class="grow" id="oBusca" placeholder="Ou busque a cidade: Ex.: Campinas">
+        <button type="button" class="btn" id="oBuscar">Buscar</button>
+      </div>
+      <div class="res" id="oRes"></div>
+      <button class="btn primary block" type="submit">Salvar obra</button>
+    </form>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Seções">
+  <div class="wrap">
+    <button data-tab="diario" class="on">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h10l3 3v15H6z"/><path d="M9 9h7M9 13h7M9 17h4"/></svg>Diário</button>
+    <button data-tab="hist">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Histórico</button>
+    <button data-tab="obra">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V10l8-6 8 6v11"/><path d="M9 21v-6h6v6"/></svg>Obra</button>
+  </div>
+</nav>
+
+<div id="relatorio"></div>
+
+<script>
+'use strict';
+/* ---------- utilidades ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const isoLocal = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const hoje = () => isoLocal(new Date());
+const addDias = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return isoLocal(d); };
+const fmtData = (iso, opt = {weekday:'long', day:'2-digit', month:'long'}) => { const s = new Date(iso + 'T12:00:00').toLocaleDateString('pt-BR', opt); return s.charAt(0).toUpperCase() + s.slice(1); };
+const fmtCurta = iso => new Date(iso + 'T12:00:00').toLocaleDateString('pt-BR');
+const fmtHora = ts => new Date(ts).toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+const num = (v, d = 0) => (v == null || isNaN(v)) ? '—' : Number(v).toLocaleString('pt-BR', {minimumFractionDigits:d, maximumFractionDigits:d});
+const ls = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+function toast(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
+}
+
+/* ---------- banco local (IndexedDB) ---------- */
+const DB = (() => {
+  let p;
+  const open = () => p || (p = new Promise((res, rej) => {
+    const r = indexedDB.open('diario-obra', 1);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      d.createObjectStore('obras', {keyPath:'id'});
+      d.createObjectStore('dias', {keyPath:'id'}).createIndex('obra', 'obraId');
+      d.createObjectStore('fotos', {keyPath:'id'}).createIndex('dia', 'diaId');
+    };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  }));
+  async function tx(store, mode, fn) {
+    const d = await open();
+    return new Promise((res, rej) => {
+      const t = d.transaction(store, mode), s = t.objectStore(store);
+      let out; const r = fn(s);
+      if (r) r.onsuccess = () => { out = r.result; };
+      t.oncomplete = () => res(out); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+    });
+  }
+  return {
+    get: (st, k) => tx(st, 'readonly', s => s.get(k)),
+    put: (st, v) => tx(st, 'readwrite', s => s.put(v)),
+    del: (st, k) => tx(st, 'readwrite', s => s.delete(k)),
+    all: st => tx(st, 'readonly', s => s.getAll()),
+    by: (st, idx, v) => tx(st, 'readonly', s => s.index(idx).getAll(v)),
+  };
+})();
+
+/* ---------- dicionários ---------- */
+const CARGOS = ['Engenheiro civil','Mestre de obras','Encarregado','Técnico de segurança','Pedreiro','Servente','Carpinteiro','Armador','Eletricista','Encanador','Pintor','Gesseiro','Azulejista','Soldador','Operador de máquina','Motorista','Almoxarife','Vigia'];
+const TEMPO = {bom:'Bom', nublado:'Nublado', chuva:'Chuva'};
+const COND = {praticavel:'Praticável', impraticavel:'Impraticável'};
+const STATUS = {iniciada:'Iniciada', andamento:'Em andamento', concluida:'Concluída', paralisada:'Paralisada'};
+const INC = {nao:'Sem ocorrências', quase:'Quase acidente', incidente:'Incidente sem lesão', sem_afast:'Acidente sem afastamento', com_afast:'Acidente com afastamento'};
+const PERIODOS = [['manha','Manhã',6,12],['tarde','Tarde',12,18],['noite','Noite',18,23]];
+function wmo(c) {
+  if (c == null) return 'Sem dados';
+  if (c === 0) return 'Céu limpo';
+  if (c === 1) return 'Predomínio de sol';
+  if (c === 2) return 'Parcialmente nublado';
+  if (c === 3) return 'Nublado';
+  if (c === 45 || c === 48) return 'Neblina';
+  if (c >= 51 && c <= 57) return 'Garoa';
+  if (c === 61 || c === 80) return 'Chuva fraca';
+  if (c === 63 || c === 81) return 'Chuva moderada';
+  if (c === 65 || c === 82) return 'Chuva forte';
+  if (c === 66 || c === 67) return 'Chuva congelante';
+  if (c >= 71 && c <= 77) return 'Neve';
+  if (c === 95) return 'Trovoadas';
+  if (c >= 96) return 'Trovoadas com granizo';
+  return 'Tempo instável';
+}
+function wxIcon(kind) {
+  const sun = '<circle cx="24" cy="24" r="9" fill="#F2A516"/><g stroke="#F2A516" stroke-width="3" stroke-linecap="round"><path d="M24 5v5M24 38v5M5 24h5M38 24h5M10.5 10.5l3.5 3.5M34 34l3.5 3.5M10.5 37.5l3.5-3.5M34 14l3.5-3.5"/></g>';
+  const cloud = (x = 0, y = 0, c = '#9AA7AE') => `<path transform="translate(${x} ${y})" d="M14 36h22a8 8 0 0 0 0-16 11 11 0 0 0-21-2 9 9 0 0 0-1 18z" fill="${c}"/>`;
+  const drops = '<g stroke="#3D8BD6" stroke-width="3" stroke-linecap="round"><path d="M17 40l-2 5M25 40l-2 5M33 40l-2 5"/></g>';
+  const bolt = '<path d="M26 37l-5 8h5l-3 7 9-10h-5l3-5z" fill="#F2A516"/>';
+  let g;
+  if (kind === 'sol') g = sun;
+  else if (kind === 'parcial') g = `<g transform="translate(-6 -6) scale(.8)">${sun}</g>` + cloud(2, 4);
+  else if (kind === 'chuva') g = cloud(0, -4, '#7F8C93') + drops;
+  else if (kind === 'trovoada') g = cloud(0, -6, '#5F6B72') + bolt;
+  else g = cloud(0, 0);
+  return `<svg viewBox="0 0 48 52" aria-hidden="true">${g}</svg>`;
+}
+const kindFromCode = c => c == null ? 'nuvem' : c <= 1 ? 'sol' : c === 2 ? 'parcial' : c >= 95 ? 'trovoada' : (c >= 51 && c <= 67) || (c >= 80 && c <= 82) ? 'chuva' : 'nuvem';
+
+/* ---------- estado ---------- */
+const S = { obras: [], obra: null, data: hoje(), dia: null, fotos: [], urls: [], climaStatus: 'idle', climaErro: '', editObra: null, buscaLoc: null };
+
+function novoDia(obraId, data) {
+  return { id: obraId + '|' + data, obraId, data, clima: null,
+    periodos: {manha:null, tarde:null, noite:null},
+    efetivo: [], atividades: [],
+    seguranca: {dds:false, ddsTema:'', epi:true, inc:'nao', oco:''},
+    obs: '', _persist: false };
+}
+
+let saveTimer;
+function salvar(now) {
+  if (!S.dia) return;
+  S.dia._persist = true;
+  clearTimeout(saveTimer);
+  const run = async () => {
+    const d = {...S.dia}; delete d._persist; d.atualizadoEm = Date.now();
+    await DB.put('dias', d);
+    $('#saved').textContent = 'Salvo ' + fmtHora(Date.now());
+  };
+  if (now) return run();
+  $('#saved').textContent = 'Salvando…';
+  saveTimer = setTimeout(run, 450);
+}
+
+/* ---------- clima (Open-Meteo, sem chave) ---------- */
+async function buscarClima(lat, lon, data) {
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+    `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max` +
+    `&hourly=weather_code,precipitation,precipitation_probability,temperature_2m&timezone=auto&start_date=${data}&end_date=${data}`;
+  const r = await fetch(url);
+  if (!r.ok) {
+    let motivo = ''; try { motivo = (await r.json()).reason || ''; } catch {}
+    throw new Error(/range|out of allowed/i.test(motivo) ? 'A previsão só cobre os últimos 3 meses e os próximos 16 dias.' : 'O serviço de previsão não respondeu.');
+  }
+  const j = await r.json(), d = j.daily, h = j.hourly;
+  const periodos = {};
+  for (const [k, , a, b] of PERIODOS) {
+    let chuva = 0, cod = 0, prob = 0;
+    h.time.forEach((t, i) => {
+      const hr = +t.slice(11, 13);
+      if (hr >= a && hr < b) { chuva += h.precipitation[i] || 0; cod = Math.max(cod, h.weather_code[i] ?? 0); prob = Math.max(prob, h.precipitation_probability[i] ?? 0); }
+    });
+    periodos[k] = {chuva: Math.round(chuva * 10) / 10, codigo: cod, prob};
+  }
+  return { buscadoEm: Date.now(), codigo: d.weather_code[0], tmax: d.temperature_2m_max[0], tmin: d.temperature_2m_min[0],
+    chuva: d.precipitation_sum[0], prob: d.precipitation_probability_max[0], vento: d.wind_speed_10m_max[0], periodos };
+}
+function sugestao(p) {
+  if (!p) return {tempo:'bom', cond:'praticavel'};
+  const chove = p.chuva >= 0.5 || (p.codigo >= 61 && p.codigo <= 67) || p.codigo >= 80;
+  return { tempo: chove ? 'chuva' : p.codigo >= 3 ? 'nublado' : 'bom', cond: p.chuva >= 5 ? 'impraticavel' : 'praticavel' };
+}
+function periodoAtual(k) {
+  const m = S.dia.periodos[k];
+  if (m) return m;
+  return sugestao(S.dia.clima?.periodos?.[k]);
+}
+async function atualizarClima(forcar) {
+  const o = S.obra, dia = S.dia;
+  if (!o || o.lat == null) return renderClima();
+  const velho = !dia.clima || (dia.data >= hoje() && Date.now() - dia.clima.buscadoEm > 3 * 3600e3);
+  if (!forcar && !velho) return renderClima();
+  if (!navigator.onLine && dia.clima) return renderClima();
+  S.climaStatus = 'loading'; renderClima();
+  try {
+    const c = await buscarClima(o.lat, o.lon, dia.data);
+    if (S.dia !== dia) return;
+    dia.clima = c; S.climaStatus = 'ok';
+    if (dia._persist) salvar();
+  } catch (e) {
+    S.climaStatus = 'erro'; S.climaErro = navigator.onLine ? e.message : 'Sem internet no momento.';
+  }
+  renderClima();
+}
+
+/* ---------- render: cabeçalho ---------- */
+function renderTopo() {
+  $('#hObra').textContent = S.obra ? S.obra.nome : 'Nenhuma obra';
+  $('#hData').textContent = fmtData(S.data);
+  const diff = Math.round((new Date(S.data + 'T12:00') - new Date(hoje() + 'T12:00')) / 864e5);
+  $('#hSub').textContent = fmtCurta(S.data) + (diff === 0 ? ' · hoje' : diff === -1 ? ' · ontem' : diff === 1 ? ' · amanhã' : '');
+  $('#datePick').value = S.data;
+  $('#dateRow').hidden = !S.obra;
+}
+
+/* ---------- render: clima ---------- */
+function renderClima() {
+  const el = $('#cClima'), o = S.obra, c = S.dia?.clima;
+  const passado = S.dia && S.dia.data < hoje();
+  let h = `<div class="card-h"><h2>Condições do tempo</h2><span class="meta">${esc(o?.local || '')}</span></div>`;
+  if (!o || o.lat == null) {
+    h += `<div class="alert">Defina a localização da obra para receber a previsão do tempo.</div>
+      <button class="btn sm" data-goto="obra" style="justify-self:start">Definir localização</button>`;
+  } else if (!c && S.climaStatus === 'loading') {
+    h += `<p class="muted" style="margin:0">Buscando a previsão para ${esc(fmtCurta(S.dia.data))}…</p>`;
+  } else if (!c) {
+    h += `<div class="alert">${esc(S.climaErro || 'Previsão indisponível.')}</div>`;
+    h += `<button class="btn sm" id="wxRetry" style="justify-self:start">Tentar de novo</button>`;
+  } else {
+    h += `<div class="wx">${wxIcon(kindFromCode(c.codigo))}<div><div class="desc">${esc(wmo(c.codigo))}</div>
+      <div class="temps">Máx ${num(c.tmax)} °C · Mín ${num(c.tmin)} °C</div></div></div>
+      <div class="stats">
+        <div class="stat"><b>${num(c.chuva, 1)} mm</b><span>chuva ${passado ? 'no dia' : 'prevista'}</span></div>
+        <div class="stat"><b>${num(c.prob)}%</b><span>chance de chuva</span></div>
+        <div class="stat"><b>${num(c.vento)} km/h</b><span>vento máx.</span></div>
+      </div>`;
+    if (c.vento >= 40) h += `<div class="alert">Vento forte previsto: avalie içamento de cargas, uso de grua e trabalho em altura (NR-35).</div>`;
+    if (c.prob >= 70) h += `<div class="alert">Alta chance de chuva: planeje serviços internos e proteja materiais e concretagens.</div>`;
+    h += `<div class="note">${passado ? 'Registro' : 'Previsão'} Open-Meteo · atualizada às ${fmtHora(c.buscadoEm)}
+      ${S.climaStatus === 'loading' ? ' · atualizando…' : ''} · <a href="#" id="wxRetry">atualizar</a></div>`;
+  }
+  if (S.dia && o) {
+    h += `<div class="tag">Tempo e condição por período</div><div class="per">`;
+    for (const [k, nome] of PERIODOS) {
+      const v = periodoAtual(k), p = S.dia.clima?.periodos?.[k];
+      h += `<div class="per-row"><div class="pl">${nome}${p ? `<small>${num(p.chuva, 1)} mm · ${num(p.prob)}%</small>` : ''}</div><div class="seg-pair">
+        <div class="seg">${Object.entries(TEMPO).map(([tk, tn]) => `<button data-per="${k}" data-f="tempo" data-v="${tk}" class="${v.tempo === tk ? 'on' : ''}">${tn}</button>`).join('')}</div>
+        <div class="seg cond">${Object.entries(COND).map(([ck, cn]) => `<button data-per="${k}" data-f="cond" data-v="${ck}" class="${v.cond === ck ? 'on ' + (ck === 'praticavel' ? 'good' : 'bad') : ''}">${cn}</button>`).join('')}</div>
+      </div></div>`;
+    }
+    h += `</div><div class="note">${S.dia.periodos.manha || S.dia.periodos.tarde || S.dia.periodos.noite ? 'Ajustado por você.' : 'Sugerido pela previsão. Toque para corrigir com o que realmente aconteceu.'}</div>`;
+  }
+  el.innerHTML = h;
+}
+$('#cClima').addEventListener('click', e => {
+  const b = e.target.closest('[data-per]');
+  if (b) {
+    const k = b.dataset.per;
+    S.dia.periodos[k] = {...periodoAtual(k), [b.dataset.f]: b.dataset.v};
+    salvar(); renderClima(); return;
+  }
+  if (e.target.closest('#wxRetry')) { e.preventDefault(); atualizarClima(true); }
+  const g = e.target.closest('[data-goto]'); if (g) irPara(g.dataset.goto);
+});
+
+/* ---------- render: efetivo ---------- */
+function empresasConhecidas() {
+  const set = new Set(['Própria']);
+  (S.dia?.efetivo || []).forEach(r => r.empresa && set.add(r.empresa));
+  ls.get('empresas', []).forEach(e => set.add(e));
+  return [...set];
+}
+function renderEfetivo() {
+  const el = $('#efetivo');
+  const ef = S.dia.efetivo;
+  if (!ef.length) el.innerHTML = `<div class="empty">Nenhum trabalhador lançado. Toque num cargo abaixo para adicionar.</div>`;
+  else el.innerHTML = ef.map((r, i) => `<div class="ef-row" data-i="${i}">
+      <input type="text" list="dlCargos" data-k="cargo" value="${esc(r.cargo)}" placeholder="Cargo / função" aria-label="Cargo">
+      <span class="step"><button type="button" data-step="-1" aria-label="Menos">−</button><input type="number" inputmode="numeric" min="0" data-k="qtd" value="${r.qtd}" aria-label="Quantidade"><button type="button" data-step="1" aria-label="Mais">+</button></span>
+      <button class="x" data-del="${i}" aria-label="Remover">×</button>
+      <input type="text" class="emp" list="dlEmp" data-k="empresa" value="${esc(r.empresa)}" placeholder="Empresa (Própria ou terceirizada)" aria-label="Empresa">
+    </div>`).join('');
+  const usados = new Set(ef.map(r => r.cargo));
+  $('#cargoChips').innerHTML = CARGOS.filter(c => !usados.has(c)).slice(0, 10).map(c => `<button class="chip" data-cargo="${esc(c)}">+ ${esc(c)}</button>`).join('');
+  totalEfetivo();
+}
+function totalEfetivo() {
+  const ef = S.dia.efetivo;
+  const tot = ef.reduce((s, r) => s + (+r.qtd || 0), 0);
+  $('#efTotal').textContent = tot;
+  const por = {};
+  ef.forEach(r => { const k = r.empresa?.trim() || 'Sem empresa'; por[k] = (por[k] || 0) + (+r.qtd || 0); });
+  const ks = Object.keys(por);
+  $('#efEmp').textContent = ks.length > 1 ? ks.map(k => `${k}: ${por[k]}`).join(' · ') : '';
+}
+function addCargo(cargo = '') {
+  S.dia.efetivo.push({cargo, qtd: 1, empresa: 'Própria'});
+  salvar(); renderEfetivo();
+  if (!cargo) $('#efetivo .ef-row:last-child input').focus();
+}
+$('#addEf').onclick = () => addCargo();
+$('#cargoChips').addEventListener('click', e => { const b = e.target.closest('[data-cargo]'); if (b) addCargo(b.dataset.cargo); });
+$('#efetivo').addEventListener('input', e => {
+  const row = e.target.closest('[data-i]'); if (!row || !e.target.dataset.k) return;
+  const r = S.dia.efetivo[+row.dataset.i], k = e.target.dataset.k;
+  r[k] = k === 'qtd' ? Math.max(0, parseInt(e.target.value) || 0) : e.target.value;
+  totalEfetivo(); salvar();
+});
+$('#efetivo').addEventListener('change', e => {
+  if (e.target.dataset.k === 'empresa' && e.target.value.trim()) {
+    const l = new Set(ls.get('empresas', [])); l.add(e.target.value.trim()); ls.set('empresas', [...l].slice(-30)); montarListas();
+  }
+});
+$('#efetivo').addEventListener('click', e => {
+  const st = e.target.closest('[data-step]'), del = e.target.closest('[data-del]');
+  if (st) {
+    const row = st.closest('[data-i]'), r = S.dia.efetivo[+row.dataset.i];
+    r.qtd = Math.max(0, (+r.qtd || 0) + +st.dataset.step);
+    row.querySelector('[data-k=qtd]').value = r.qtd; totalEfetivo(); salvar();
+  }
+  if (del) { S.dia.efetivo.splice(+del.dataset.del, 1); salvar(); renderEfetivo(); }
+});
+async function diaAnterior() {
+  const dias = (await DB.by('dias', 'obra', S.obra.id)).filter(d => d.data < S.dia.data).sort((a, b) => b.data.localeCompare(a.data));
+  return dias[0];
+}
+$('#copyEf').onclick = async () => {
+  const ant = await diaAnterior();
+  if (!ant || !ant.efetivo?.length) return toast('Nenhum efetivo em dias anteriores.');
+  S.dia.efetivo = ant.efetivo.map(r => ({...r}));
+  salvar(); renderEfetivo(); toast('Efetivo copiado de ' + fmtCurta(ant.data));
+};
+
+/* ---------- render: atividades ---------- */
+function renderAtividades() {
+  const at = S.dia.atividades;
+  $('#atividades').innerHTML = at.length ? at.map((a, i) => `<div class="at-row" data-i="${i}">
+      <input type="text" data-k="texto" value="${esc(a.texto)}" aria-label="Atividade">
+      <button class="x" data-del="${i}" aria-label="Remover">×</button>
+      <select class="st-sel ${a.status}" data-k="status" aria-label="Situação">${Object.entries(STATUS).map(([k, n]) => `<option value="${k}" ${a.status === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
+    </div>`).join('') : `<div class="empty">Descreva os serviços executados hoje.</div>`;
+  const conc = at.filter(a => a.status === 'concluida').length;
+  $('#atMeta').textContent = at.length ? `${at.length} serviço${at.length > 1 ? 's' : ''} · ${conc} concluído${conc !== 1 ? 's' : ''}` : '';
+}
+$('#atForm').onsubmit = e => {
+  e.preventDefault();
+  const v = $('#atNova').value.trim(); if (!v) return;
+  S.dia.atividades.push({texto: v, status: 'andamento'});
+  $('#atNova').value = ''; salvar(); renderAtividades();
+};
+$('#atividades').addEventListener('input', e => {
+  const row = e.target.closest('[data-i]'); if (!row) return;
+  const a = S.dia.atividades[+row.dataset.i];
+  a[e.target.dataset.k] = e.target.value;
+  if (e.target.dataset.k === 'status') { e.target.className = 'st-sel ' + e.target.value; renderAtividadesMeta(); }
+  salvar();
+});
+function renderAtividadesMeta() { const at = S.dia.atividades, c = at.filter(a => a.status === 'concluida').length; $('#atMeta').textContent = `${at.length} serviço${at.length > 1 ? 's' : ''} · ${c} concluído${c !== 1 ? 's' : ''}`; }
+$('#atividades').addEventListener('click', e => { const d = e.target.closest('[data-del]'); if (d) { S.dia.atividades.splice(+d.dataset.del, 1); salvar(); renderAtividades(); } });
+$('#copyAt').onclick = async () => {
+  const ant = await diaAnterior();
+  const pend = (ant?.atividades || []).filter(a => a.status !== 'concluida');
+  if (!pend.length) return toast('Nenhuma atividade em aberto no último dia.');
+  const ja = new Set(S.dia.atividades.map(a => a.texto));
+  pend.forEach(a => { if (!ja.has(a.texto)) S.dia.atividades.push({texto: a.texto, status: 'andamento'}); });
+  salvar(); renderAtividades(); toast(`${pend.length} atividade(s) trazida(s) de ${fmtCurta(ant.data)}`);
+};
+
+/* ---------- render: segurança e obs ---------- */
+function renderSeguranca() {
+  const s = S.dia.seguranca;
+  $('#sDds').checked = s.dds; $('#sDdsTema').value = s.ddsTema; $('#sDdsTemaWrap').hidden = !s.dds;
+  $('#sEpi').checked = s.epi; $('#sInc').value = s.inc; $('#sOco').value = s.oco;
+  $('#obs').value = S.dia.obs;
+}
+[['#sDds','dds','checked'],['#sDdsTema','ddsTema','value'],['#sEpi','epi','checked'],['#sInc','inc','value'],['#sOco','oco','value']].forEach(([sel, k, prop]) => {
+  $(sel).addEventListener('input', e => { S.dia.seguranca[k] = e.target[prop]; if (k === 'dds') $('#sDdsTemaWrap').hidden = !e.target.checked; salvar(); });
+});
+$('#obs').addEventListener('input', e => { S.dia.obs = e.target.value; salvar(); });
+
+/* ---------- fotos ---------- */
+$('#stampOn').checked = ls.get('carimbo', true);
+$('#stampOn').onchange = e => ls.set('carimbo', e.target.checked);
+$('#btnCam').onclick = () => $('#inCam').click();
+$('#btnGal').onclick = () => $('#inGal').click();
+$('#inCam').onchange = e => adicionarFotos(e.target.files, e.target);
+$('#inGal').onchange = e => adicionarFotos(e.target.files, e.target);
+
+async function carregarImagem(file) {
+  if ('createImageBitmap' in window) { try { return await createImageBitmap(file, {imageOrientation: 'from-image'}); } catch {} }
+  return new Promise((res, rej) => { const u = URL.createObjectURL(file), i = new Image(); i.onload = () => { res(i); URL.revokeObjectURL(u); }; i.onerror = rej; i.src = u; });
+}
+async function processarFoto(file, ts) {
+  const img = await carregarImagem(file);
+  const max = 1600, w0 = img.width, h0 = img.height, sc = Math.min(1, max / Math.max(w0, h0));
+  const w = Math.round(w0 * sc), h = Math.round(h0 * sc);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const ctx = cv.getContext('2d'); ctx.drawImage(img, 0, 0, w, h);
+  if ($('#stampOn').checked) {
+    const fs = Math.max(14, Math.round(w / 45)), pad = Math.round(fs * .6);
+    const linha1 = new Date(ts).toLocaleString('pt-BR', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
+    const linha2 = S.obra.nome + (S.obra.local ? ' · ' + S.obra.local : '');
+    const bh = fs * 2.6 + pad;
+    ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, h - bh, w, bh);
+    ctx.fillStyle = '#fff'; ctx.textBaseline = 'top';
+    ctx.font = `600 ${fs}px Inter, Arial, sans-serif`; ctx.fillText(linha1, pad, h - bh + pad * .7);
+    ctx.font = `${Math.round(fs * .85)}px Inter, Arial, sans-serif`; ctx.fillText(linha2.slice(0, 90), pad, h - bh + pad * .7 + fs * 1.25);
+  }
+  return new Promise(res => cv.toBlob(res, 'image/jpeg', .82));
+}
+async function adicionarFotos(files, input) {
+  if (!files?.length || !S.dia) return;
+  if (!S.dia._persist) await salvar(true);
+  toast(files.length > 1 ? `Processando ${files.length} fotos…` : 'Processando foto…');
+  for (const f of files) {
+    try {
+      const ts = input.id === 'inCam' ? Date.now() : (f.lastModified || Date.now());
+      const blob = await processarFoto(f, ts);
+      await DB.put('fotos', {id: uid(), diaId: S.dia.id, obraId: S.obra.id, blob, legenda: '', ts});
+    } catch { toast('Não foi possível ler uma das imagens.'); }
+  }
+  input.value = '';
+  await carregarFotos(); renderFotos(); salvar();
+}
+async function carregarFotos() {
+  S.fotos = (await DB.by('fotos', 'dia', S.dia.id)).sort((a, b) => a.ts - b.ts);
+}
+function renderFotos() {
+  S.urls.forEach(u => URL.revokeObjectURL(u)); S.urls = [];
+  const el = $('#fotos');
+  $('#ftMeta').textContent = S.fotos.length ? `${S.fotos.length} registrada${S.fotos.length > 1 ? 's' : ''}` : '';
+  if (!S.fotos.length) { el.innerHTML = `<div class="empty" style="grid-column:1/-1">Nenhuma foto neste dia.</div>`; return; }
+  el.innerHTML = S.fotos.map(f => { const u = URL.createObjectURL(f.blob); S.urls.push(u);
+    return `<div class="foto" data-id="${f.id}"><div class="ph"><img src="${u}" alt="${esc(f.legenda || 'Foto da obra')}" loading="lazy"><button class="x" data-del aria-label="Excluir foto">×</button></div>
+      <input type="text" value="${esc(f.legenda)}" placeholder="Legenda · ${fmtHora(f.ts)}" aria-label="Legenda"></div>`; }).join('');
+}
+$('#fotos').addEventListener('input', e => {
+  const c = e.target.closest('[data-id]'); if (!c) return;
+  const f = S.fotos.find(x => x.id === c.dataset.id); f.legenda = e.target.value;
+  clearTimeout(f._t); f._t = setTimeout(() => { const {_t, ...rest} = f; DB.put('fotos', rest); }, 400);
+});
+$('#fotos').addEventListener('click', async e => {
+  const c = e.target.closest('[data-id]'); if (!c) return;
+  if (e.target.closest('[data-del]')) {
+    const b = e.target.closest('[data-del]');
+    if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = '?'; b.title = 'Toque de novo para excluir'; toast('Toque de novo para excluir a foto'); setTimeout(() => { b.dataset.confirm = ''; b.textContent = '×'; }, 3000); return; }
+    await DB.del('fotos', c.dataset.id); await carregarFotos(); renderFotos(); return;
+  }
+  if (e.target.tagName === 'IMG') {
+    const v = document.createElement('div'); v.className = 'viewer'; v.innerHTML = `<img src="${e.target.src}" alt="">`;
+    v.onclick = () => v.remove(); document.body.appendChild(v);
+  }
+});
+
+/* ---------- resumo ---------- */
+function textoResumo() {
+  const o = S.obra, d = S.dia, c = d.clima, L = [];
+  L.push(`📋 DIÁRIO DE OBRA — ${o.nome}`);
+  L.push(`Data: ${fmtData(d.data, {weekday:'long', day:'2-digit', month:'2-digit', year:'numeric'})}`);
+  if (o.local) L.push(`Local: ${o.local}`);
+  L.push('');
+  L.push('🌤 CLIMA');
+  if (c) L.push(`${wmo(c.codigo)} · Máx ${num(c.tmax)}°C / Mín ${num(c.tmin)}°C · Chuva ${num(c.chuva, 1)} mm (${num(c.prob)}%) · Vento ${num(c.vento)} km/h`);
+  for (const [k, n] of PERIODOS) { const p = periodoAtual(k); L.push(`${n}: ${TEMPO[p.tempo]} — ${COND[p.cond]}`); }
+  L.push('');
+  const tot = d.efetivo.reduce((s, r) => s + (+r.qtd || 0), 0);
+  L.push(`👷 EFETIVO — ${tot} pessoa${tot !== 1 ? 's' : ''}`);
+  const porEmp = {};
+  d.efetivo.filter(r => +r.qtd > 0).forEach(r => { const e = r.empresa?.trim() || 'Sem empresa'; (porEmp[e] = porEmp[e] || []).push(r); });
+  const emps = Object.keys(porEmp);
+  if (!emps.length) L.push('Nenhum lançamento.');
+  emps.forEach(e => {
+    if (emps.length > 1) L.push(`${e} (${porEmp[e].reduce((s, r) => s + +r.qtd, 0)}):`);
+    porEmp[e].forEach(r => L.push(`• ${r.cargo || 'Sem cargo'}: ${r.qtd}`));
+  });
+  L.push('');
+  L.push('🔨 ATIVIDADES');
+  if (!d.atividades.length) L.push('Nenhuma atividade registrada.');
+  d.atividades.forEach(a => L.push(`• ${a.texto} — ${STATUS[a.status]}`));
+  L.push('');
+  const s = d.seguranca;
+  L.push('⛑ SEGURANÇA DO TRABALHO');
+  L.push(`DDS: ${s.dds ? 'Sim' + (s.ddsTema ? ' — ' + s.ddsTema : '') : 'Não realizado'}`);
+  L.push(`EPI: ${s.epi ? 'Conforme' : 'Não conforme'}`);
+  L.push(`Ocorrência: ${INC[s.inc]}`);
+  if (s.oco.trim()) L.push(s.oco.trim());
+  if (d.obs.trim()) { L.push(''); L.push('📝 OBSERVAÇÕES'); L.push(d.obs.trim()); }
+  L.push('');
+  L.push(`📷 ${S.fotos.length} foto${S.fotos.length !== 1 ? 's' : ''} registrada${S.fotos.length !== 1 ? 's' : ''}`);
+  if (o.tst) L.push(`Responsável SST: ${o.tst}`);
+  return L.join('\n');
+}
+$('#btnResumo').onclick = () => {
+  const txt = textoResumo();
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="sheet" role="dialog" aria-label="Resumo do dia">
+    <div class="card-h"><h2>Resumo do dia</h2><button class="x" data-close aria-label="Fechar">×</button></div>
+    <textarea id="rTxt" readonly></textarea>
+    <div class="row"><button class="btn" id="rCopy">Copiar texto</button><button class="btn" id="rShare">Compartilhar</button></div>
+    <div class="row"><button class="btn primary" id="rPdf">Relatório em PDF</button>${S.fotos.length ? '<button class="btn" id="rShareF">Enviar com fotos</button>' : ''}</div>
+    <p class="note" style="margin:0">Relatório em PDF abre a impressão: escolha “Salvar como PDF”.</p></div>`;
+  document.body.appendChild(m);
+  $('#rTxt', m).value = txt;
+  m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.remove(); });
+  $('#rCopy', m).onclick = async () => {
+    try { await navigator.clipboard.writeText(txt); toast('Resumo copiado'); }
+    catch { const t = $('#rTxt', m); t.select(); try { document.execCommand('copy'); toast('Resumo copiado'); } catch { toast('Selecione e copie o texto'); } }
+  };
+  $('#rShare', m).onclick = async () => {
+    if (!navigator.share) return $('#rCopy', m).click();
+    try { await navigator.share({title: 'Diário de Obra ' + fmtCurta(S.dia.data), text: txt}); } catch {}
+  };
+  const sf = $('#rShareF', m);
+  if (sf) sf.onclick = async () => {
+    const files = S.fotos.map((f, i) => new File([f.blob], `obra-${S.dia.data}-${i + 1}.jpg`, {type: 'image/jpeg'}));
+    if (navigator.canShare && navigator.canShare({files})) { try { await navigator.share({files, text: txt, title: 'Diário de Obra'}); } catch {} }
+    else toast('Este navegador não envia fotos pelo compartilhamento.');
+  };
+  $('#rPdf', m).onclick = () => { montarRelatorio(); setTimeout(() => window.print(), 300); };
+};
+function montarRelatorio() {
+  const o = S.obra, d = S.dia, c = d.clima, s = d.seguranca;
+  const tot = d.efetivo.reduce((a, r) => a + (+r.qtd || 0), 0);
+  const fotos = S.fotos.map(f => `<figure><img src="${S.urls[S.fotos.indexOf(f)]}" alt=""><figcaption>${esc(f.legenda || 'Registro')} · ${fmtHora(f.ts)}</figcaption></figure>`).join('');
+  $('#relatorio').innerHTML = `
+    <h1>Relatório Diário de Obra</h1>
+    <table><tr><th>Obra</th><td colspan="3">${esc(o.nome)}</td></tr>
+      <tr><th>Endereço</th><td colspan="3">${esc(o.endereco || o.local || '—')}</td></tr>
+      <tr><th>Contratante</th><td>${esc(o.cliente || '—')}</td><th>Data</th><td>${esc(fmtData(d.data, {weekday:'long', day:'2-digit', month:'2-digit', year:'numeric'}))}</td></tr>
+      <tr><th>Resp. técnico</th><td>${esc(o.resp || '—')}</td><th>ART/RRT</th><td>${esc(o.art || '—')}</td></tr></table>
+    <h3>Condições climáticas</h3>
+    ${c ? `<p style="margin:0 0 2mm">${esc(wmo(c.codigo))} · Máx ${num(c.tmax)} °C · Mín ${num(c.tmin)} °C · Precipitação ${num(c.chuva, 1)} mm (${num(c.prob)}%) · Vento máx. ${num(c.vento)} km/h</p>` : ''}
+    <table><tr><th>Período</th><th>Tempo</th><th>Condição</th></tr>
+      ${PERIODOS.map(([k, n]) => { const p = periodoAtual(k); return `<tr><td>${n}</td><td>${TEMPO[p.tempo]}</td><td>${COND[p.cond]}</td></tr>`; }).join('')}</table>
+    <h3>Efetivo — ${tot} pessoas</h3>
+    <table><tr><th>Cargo / função</th><th>Empresa</th><th class="num">Qtd.</th></tr>
+      ${d.efetivo.filter(r => +r.qtd > 0).map(r => `<tr><td>${esc(r.cargo || '—')}</td><td>${esc(r.empresa || '—')}</td><td class="num">${r.qtd}</td></tr>`).join('') || '<tr><td colspan="3">Sem lançamentos</td></tr>'}
+      <tr><th colspan="2">Total</th><th class="num">${tot}</th></tr></table>
+    <h3>Atividades executadas</h3>
+    <table><tr><th>Serviço</th><th>Situação</th></tr>
+      ${d.atividades.map(a => `<tr><td>${esc(a.texto)}</td><td>${STATUS[a.status]}</td></tr>`).join('') || '<tr><td colspan="2">Nenhuma atividade registrada</td></tr>'}</table>
+    <h3>Segurança do trabalho</h3>
+    <table><tr><th>DDS</th><td>${s.dds ? 'Realizado' + (s.ddsTema ? ' — ' + esc(s.ddsTema) : '') : 'Não realizado'}</td></tr>
+      <tr><th>EPI</th><td>${s.epi ? 'Conforme' : 'Não conforme'}</td></tr>
+      <tr><th>Ocorrência</th><td>${INC[s.inc]}${s.oco.trim() ? '<br>' + esc(s.oco).replace(/\n/g, '<br>') : ''}</td></tr></table>
+    ${d.obs.trim() ? `<h3>Observações</h3><p>${esc(d.obs).replace(/\n/g, '<br>')}</p>` : ''}
+    ${fotos ? `<h3>Registro fotográfico</h3><div class="pf">${fotos}</div>` : ''}
+    <div class="sig"><div>${esc(o.resp || 'Responsável técnico')}</div><div>${esc(o.tst || 'Técnico de segurança do trabalho')}</div></div>`;
+}
+
+/* ---------- histórico ---------- */
+async function renderHist() {
+  if (!S.obra) { $('#hist').innerHTML = '<div class="empty">Cadastre uma obra primeiro.</div>'; $('#kpis').innerHTML = ''; return; }
+  const dias = (await DB.by('dias', 'obra', S.obra.id)).sort((a, b) => b.data.localeCompare(a.data));
+  const fotos = await DB.all('fotos');
+  const fc = {}; fotos.forEach(f => { if (f.obraId === S.obra.id) fc[f.diaId] = (fc[f.diaId] || 0) + 1; });
+  const tot = d => d.efetivo.reduce((s, r) => s + (+r.qtd || 0), 0);
+  const choveu = d => ['manha','tarde'].some(k => (d.periodos[k] || sugestao(d.clima?.periodos?.[k])).tempo === 'chuva');
+  const improd = d => ['manha','tarde'].some(k => (d.periodos[k] || sugestao(d.clima?.periodos?.[k])).cond === 'impraticavel');
+  const hd = dias.reduce((s, d) => s + tot(d), 0);
+  $('#histMeta').textContent = dias.length ? `desde ${fmtCurta(dias[dias.length - 1].data)}` : '';
+  const k = (v, l) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`;
+  $('#kpis').innerHTML = k(dias.length, 'dias registrados') + k(hd, 'homens-dia') + k(dias.filter(choveu).length, 'dias com chuva') + k(dias.filter(improd).length, 'dias impraticáveis');
+  $('#hist').innerHTML = dias.length ? dias.map(d => `<button class="h-item" data-data="${d.data}">
+      ${wxIcon(kindFromCode(d.clima?.codigo))}
+      <span><b>${esc(fmtData(d.data, {weekday:'short', day:'2-digit', month:'short'}))}</b><br><span class="muted small">${d.atividades.length} atividade${d.atividades.length !== 1 ? 's' : ''} · ${fc[d.id] || 0} foto${(fc[d.id] || 0) !== 1 ? 's' : ''}${d.seguranca.inc !== 'nao' ? ' · ⚠ ' + INC[d.seguranca.inc] : ''}</span></span>
+      <span class="n"><strong>${tot(d)}</strong>pessoas</span></button>`).join('')
+    : '<div class="empty">Nenhum dia registrado ainda.</div>';
+}
+$('#hist').addEventListener('click', e => { const b = e.target.closest('[data-data]'); if (b) { S.data = b.dataset.data; irPara('diario'); abrirDia(); } });
+
+/* backup */
+const blobToDataURL = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
+$('#btnExport').onclick = async () => {
+  toast('Preparando backup…');
+  const fotos = await Promise.all((await DB.all('fotos')).map(async f => ({...f, blob: await blobToDataURL(f.blob)})));
+  const data = {app: 'diario-de-obra', versao: 1, exportadoEm: new Date().toISOString(), obras: await DB.all('obras'), dias: await DB.all('dias'), fotos};
+  const blob = new Blob([JSON.stringify(data)], {type: 'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `diario-de-obra-backup-${hoje()}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+$('#btnImport').onclick = () => $('#inImport').click();
+$('#inImport').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (d.app !== 'diario-de-obra') throw 0;
+    for (const o of d.obras) await DB.put('obras', o);
+    for (const x of d.dias) await DB.put('dias', x);
+    for (const x of d.fotos) await DB.put('fotos', {...x, blob: await (await fetch(x.blob)).blob()});
+    toast(`Importado: ${d.obras.length} obra(s), ${d.dias.length} dia(s), ${d.fotos.length} foto(s)`);
+    await carregarObras(); if (!S.obra && S.obras[0]) selecionarObra(S.obras[0].id); else { abrirDia(); renderHist(); }
+  } catch { toast('Arquivo de backup inválido.'); }
+  e.target.value = '';
+};
+
+/* ---------- obra ---------- */
+async function carregarObras() { S.obras = (await DB.all('obras')).sort((a, b) => a.nome.localeCompare(b.nome)); }
+function renderObras() {
+  $('#obrasCard').hidden = !S.obras.length;
+  $('#obrasList').innerHTML = S.obras.map(o => `<div class="obra-it ${S.obra?.id === o.id ? 'on' : ''}">
+    <div class="grow"><b>${esc(o.nome)}</b><div class="muted small">${esc(o.local || 'sem localização')}</div></div>
+    ${S.obra?.id === o.id ? '<span class="tag">Ativa</span>' : `<button class="btn sm" data-sel="${o.id}">Usar</button>`}
+    <button class="btn sm ghost" data-edit="${o.id}">Editar</button></div>`).join('');
+  const o = S.editObra || {};
+  $('#obraFormTit').textContent = S.editObra?.id ? 'Editar obra' : (S.obras.length ? 'Nova obra' : 'Cadastre sua obra');
+  $('#oNome').value = o.nome || ''; $('#oEnd').value = o.endereco || ''; $('#oCli').value = o.cliente || '';
+  $('#oResp').value = o.resp || ''; $('#oArt').value = o.art || ''; $('#oTst').value = o.tst || '';
+  renderLoc();
+}
+function renderLoc() {
+  const o = S.editObra || {};
+  $('#oLoc').textContent = o.lat != null ? `${o.local} (${o.lat.toFixed(4)}, ${o.lon.toFixed(4)})` : 'Nenhuma localização definida.';
+}
+$('#obrasList').addEventListener('click', e => {
+  const s = e.target.closest('[data-sel]'), ed = e.target.closest('[data-edit]');
+  if (s) { selecionarObra(s.dataset.sel); toast('Obra ativa alterada'); }
+  if (ed) { S.editObra = {...S.obras.find(o => o.id === ed.dataset.edit)}; renderObras(); $('#obraForm').scrollIntoView({behavior: 'smooth'}); }
+});
+$('#novaObra').onclick = () => { S.editObra = {}; renderObras(); $('#oNome').focus(); };
+['oNome:nome','oEnd:endereco','oCli:cliente','oResp:resp','oArt:art','oTst:tst'].forEach(p => {
+  const [id, k] = p.split(':'); $('#' + id).addEventListener('input', e => { S.editObra = S.editObra || {}; S.editObra[k] = e.target.value; });
+});
+$('#oGps').onclick = () => {
+  if (!navigator.geolocation) return toast('Este aparelho não oferece GPS ao navegador.');
+  $('#oGps').disabled = true; $('#oGps').textContent = 'Localizando…';
+  navigator.geolocation.getCurrentPosition(p => {
+    S.editObra = S.editObra || {};
+    Object.assign(S.editObra, {lat: p.coords.latitude, lon: p.coords.longitude, local: 'Localização do GPS'});
+    renderLoc(); $('#oGps').disabled = false; $('#oGps').textContent = 'Usar minha localização (GPS)';
+    toast('Localização capturada');
+  }, err => {
+    $('#oGps').disabled = false; $('#oGps').textContent = 'Usar minha localização (GPS)';
+    toast(err.code === 1 ? 'Permissão de localização negada. Busque a cidade abaixo.' : 'Não foi possível obter o GPS. Busque a cidade abaixo.');
+  }, {enableHighAccuracy: true, timeout: 15000, maximumAge: 60000});
+};
+async function buscarCidade() {
+  const q = $('#oBusca').value.trim(); if (q.length < 2) return;
+  $('#oRes').innerHTML = '<span class="muted small">Buscando…</span>';
+  try {
+    const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=pt&format=json`);
+    const j = await r.json();
+    S.buscaLoc = j.results || [];
+    $('#oRes').innerHTML = S.buscaLoc.length ? S.buscaLoc.map((c, i) => `<button type="button" data-i="${i}">${esc(c.name)}<span class="muted small"> · ${esc([c.admin1, c.country].filter(Boolean).join(', '))}</span></button>`).join('') : '<span class="muted small">Nenhuma cidade encontrada.</span>';
+  } catch { $('#oRes').innerHTML = '<span class="muted small">Sem conexão para buscar a cidade.</span>'; }
+}
+$('#oBuscar').onclick = buscarCidade;
+$('#oBusca').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); buscarCidade(); } });
+$('#oRes').addEventListener('click', e => {
+  const b = e.target.closest('[data-i]'); if (!b) return;
+  const c = S.buscaLoc[+b.dataset.i];
+  S.editObra = S.editObra || {};
+  Object.assign(S.editObra, {lat: c.latitude, lon: c.longitude, local: [c.name, c.admin1].filter(Boolean).join(' - ')});
+  $('#oRes').innerHTML = ''; $('#oBusca').value = ''; renderLoc();
+});
+$('#obraForm').onsubmit = async e => {
+  e.preventDefault();
+  const o = {...S.editObra}; o.nome = $('#oNome').value.trim(); if (!o.nome) return;
+  o.id = o.id || uid();
+  await DB.put('obras', o);
+  await carregarObras();
+  toast('Obra salva');
+  S.editObra = {...o};
+  await selecionarObra(o.id);
+  if (o.lat == null) return;
+  irPara('diario');
+};
+async function selecionarObra(id) {
+  S.obra = S.obras.find(o => o.id === id) || null;
+  ls.set('obraAtiva', id);
+  S.editObra = S.obra ? {...S.obra} : {};
+  renderObras(); await abrirDia();
+}
+
+/* ---------- navegação ---------- */
+function irPara(tab) {
+  if (tab !== 'obra' && !S.obra) tab = 'obra';
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  ['diario','hist','obra'].forEach(t => $('#tab-' + t).hidden = t !== tab);
+  if (tab === 'hist') renderHist();
+  if (tab === 'obra') renderObras();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => irPara(b.dataset.tab));
+async function abrirDia() {
+  renderTopo();
+  if (!S.obra) return;
+  if (saveTimer && S.dia?._persist) { clearTimeout(saveTimer); await salvar(true); }
+  const id = S.obra.id + '|' + S.data;
+  const salvo = await DB.get('dias', id);
+  S.dia = salvo ? {...novoDia(S.obra.id, S.data), ...salvo, _persist: true} : novoDia(S.obra.id, S.data);
+  S.climaStatus = 'idle'; S.climaErro = '';
+  $('#saved').textContent = salvo?.atualizadoEm ? 'Salvo ' + fmtHora(salvo.atualizadoEm) : '';
+  await carregarFotos();
+  renderClima(); renderEfetivo(); renderAtividades(); renderSeguranca(); renderFotos();
+  atualizarClima(false);
+}
+$('#prevDay').onclick = () => { S.data = addDias(S.data, -1); abrirDia(); };
+$('#nextDay').onclick = () => { S.data = addDias(S.data, 1); abrirDia(); };
+$('#todayBtn').onclick = () => { S.data = hoje(); abrirDia(); };
+$('#datePick').onchange = e => { if (e.target.value) { S.data = e.target.value; abrirDia(); } };
+function montarListas() {
+  let dl = $('#dlCargos'); if (!dl) { dl = document.createElement('datalist'); dl.id = 'dlCargos'; document.body.appendChild(dl); }
+  dl.innerHTML = CARGOS.map(c => `<option value="${esc(c)}">`).join('');
+  let de = $('#dlEmp'); if (!de) { de = document.createElement('datalist'); de.id = 'dlEmp'; document.body.appendChild(de); }
+  de.innerHTML = empresasConhecidas().map(c => `<option value="${esc(c)}">`).join('');
+}
+window.addEventListener('online', () => S.obra && S.dia && atualizarClima(false));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && S.dia?._persist) salvar(true); });
+
+(async function init() {
+  montarListas();
+  await carregarObras();
+  const ativa = ls.get('obraAtiva', null);
+  S.obra = S.obras.find(o => o.id === ativa) || S.obras[0] || null;
+  S.editObra = S.obra ? {...S.obra} : {};
+  await abrirDia();
+  irPara(S.obra ? 'diario' : 'obra');
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
